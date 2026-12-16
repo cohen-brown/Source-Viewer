@@ -1,1052 +1,824 @@
 <!DOCTYPE html>
-<html lang="en" class="dark h-full">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebFrame & Source Inspector</title>
+    <title>StaticVault — Local Folder to about:blank Launcher</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .drop-zone-active {
+            border-color: #3b82f6 !important;
+            background-color: rgba(59, 130, 246, 0.08) !important;
+            transform: scale(1.01);
+        }
+        /* Custom scrollbar for file list */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
     <script>
         tailwind.config = {
-            darkMode: 'class',
+            darkMode: 'media',
             theme: {
                 extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            500: '#22c55e',
-                            600: '#16a34a',
-                            700: '#15803d',
-                            900: '#14532d',
-                        }
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Highlight.js for Syntax Highlighting -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/xml.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/css.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/javascript.min.js"></script>
-    <!-- JS Beautify -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify-html.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify-css.min.js"></script>
-
-    <style>
-        /* Custom scrollbar styling */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-        pre code.hljs {
-            padding: 1.25rem;
-            border-radius: 0.5rem;
-            font-size: 0.875rem;
-            line-height: 1.5;
-        }
-    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-full flex flex-col font-sans overflow-hidden">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-blue-500 selection:text-white">
 
-    <!-- Top Navigation & URL Bar -->
-    <header class="bg-slate-900 border-b border-slate-800 p-3 flex flex-col md:flex-row items-center justify-between gap-3 shadow-md z-20">
-        <!-- Logo / Title -->
-        <div class="flex items-center gap-3 w-full md:w-auto justify-between">
-            <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-500/30">
-                    <i class="fa-solid font-mono fa-code"></i>
+    <!-- Header -->
+    <header class="w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                    <i data-lucide="folder-up" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-base tracking-wide text-white flex items-center gap-2">
-                        Site Inspector
-                        <span class="text-xs font-normal px-2 py-0.5 rounded bg-indigo-950 text-indigo-400 border border-indigo-800/50">v2.1</span>
-                    </h1>
-                    <p class="text-xs text-slate-400 hidden sm:block">iFrame &amp; Source Code Viewer</p>
+                    <h1 class="font-semibold text-base sm:text-lg tracking-tight leading-none">StaticVault</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Local Site Sandbox &amp; Launcher</p>
                 </div>
             </div>
-
-            <!-- Mobile Quick Actions -->
-            <button id="mobileMenuBtn" class="md:hidden text-slate-400 hover:text-white p-2">
-                <i class="fa-solid fa-bars text-lg"></i>
-            </button>
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    100% Client-Side
+                </span>
+            </div>
         </div>
-
-        <!-- URL Input Form -->
-        <form id="urlForm" class="flex-1 max-w-2xl w-full flex items-center gap-2">
-            <div class="relative flex-1 flex items-center">
-                <div class="absolute left-3.5 text-slate-400 pointer-events-none">
-                    <i class="fa-solid fa-globe text-sm"></i>
-                </div>
-                <input 
-                    type="text" 
-                    id="urlInput" 
-                    placeholder="Enter website link (e.g. example.com) and press Enter..."
-                    value="example.com"
-                    class="w-full bg-slate-950 text-slate-100 text-sm pl-10 pr-24 py-2.5 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-inner placeholder-slate-500"
-                    required
-                />
-                <button type="button" id="clearUrlBtn" class="absolute right-12 text-slate-500 hover:text-slate-300 p-1 hidden">
-                    <i class="fa-solid fa-xmark text-xs"></i>
-                </button>
-                <div class="absolute right-2 text-xs text-slate-500 font-mono bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 pointer-events-none">
-                    ↵ Enter
-                </div>
-            </div>
-
-            <button type="submit" id="loadBtn" class="bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white px-4 py-2.5 rounded-lg font-medium text-sm flex items-center gap-2 transition shadow-md shadow-indigo-600/20 whitespace-nowrap">
-                <i class="fa-solid fa-play text-xs"></i>
-                <span>Inspect</span>
-            </button>
-        </form>
-
-        <!-- Download HTML File Button -->
-        <button type="button" id="downloadSelfBtn" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:border-emerald-500 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition shadow whitespace-nowrap">
-            <i class="fa-solid fa-download"></i>
-            <span>Save HTML File</span>
-        </button>
     </header>
 
-    <!-- App Status & Notification Bar -->
-    <div id="statusBanner" class="bg-indigo-950/80 border-b border-indigo-900/50 px-4 py-1.5 text-xs text-indigo-300 flex items-center justify-between transition-all">
-        <div class="flex items-center gap-2 truncate">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500" id="statusIndicator"></span>
-            <span id="statusText">Ready. Enter a URL above to inspect HTML, CSS, and JS source code.</span>
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+        
+        <!-- Intro Text -->
+        <div class="text-center max-w-2xl mx-auto mb-8">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+                Launch any local website in <code class="px-2 py-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-blue-600 dark:text-blue-400 font-mono text-xl sm:text-2xl">about:blank</code>
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Select a project folder containing an <span class="font-medium text-slate-800 dark:text-slate-200">index.html</span> file. All stylesheets, scripts, images, fonts, and sub-pages are automatically resolved in-memory and rendered seamlessly.
+            </p>
         </div>
-        <div class="flex items-center gap-3">
-            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white" title="Fetch source using proxy to bypass cross-origin CORS limits">
-                <input type="checkbox" id="useProxyToggle" checked class="rounded bg-slate-800 border-slate-700 text-indigo-600 focus:ring-indigo-500 h-3.5 w-3.5">
-                <span>CORS Proxy Fetch</span>
-            </label>
+
+        <!-- Notification Banner (Replaces alert()) -->
+        <div id="status-banner" class="hidden mb-6 p-4 rounded-2xl border flex items-start gap-3 transition-all duration-300 shadow-sm">
+            <div id="status-icon" class="mt-0.5 shrink-0"></div>
+            <div class="flex-1 text-sm">
+                <p id="status-title" class="font-semibold"></p>
+                <p id="status-desc" class="mt-0.5 opacity-90"></p>
+            </div>
+            <button onclick="hideStatus()" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors" aria-label="Dismiss notification">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
         </div>
-    </div>
 
-    <!-- Main Content Grid -->
-    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        <!-- Upload Dropzone -->
+        <div id="upload-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none p-6 sm:p-8 transition-all">
+            
+            <!-- Hidden Folder Input -->
+            <input type="file" id="folder-input" webkitdirectory directory multiple class="hidden" />
 
-        <!-- Navigation Tabs Bar -->
-        <div class="bg-slate-900 border-r border-slate-800 w-full md:w-56 flex flex-row md:flex-col shrink-0 overflow-x-auto md:overflow-y-auto z-10">
-            <div class="p-2 text-xs font-semibold uppercase tracking-wider text-slate-500 hidden md:block">
-                Views &amp; Tools
+            <!-- Drop Area -->
+            <div id="drop-zone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 sm:p-12 text-center cursor-pointer hover:border-blue-500 dark:hover:border-blue-500 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all duration-200 group">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform duration-200 shadow-inner">
+                    <i data-lucide="folder-plus" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-1.5">Choose a project folder or drag it here</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">
+                    Supports nested directories, CSS <code class="text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">url()</code> assets, ES modules, images, audio/video, and multi-page links.
+                </p>
+                <button type="button" id="select-folder-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium text-sm shadow-lg shadow-blue-600/25 transition-all cursor-pointer">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    Select Folder
+                </button>
             </div>
 
-            <button data-tab="tab-preview" class="tab-btn active flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg mx-1 my-0.5 transition text-left">
-                <i class="fa-solid fa-desktop w-4 text-center text-indigo-400"></i>
-                <span>Live iFrame View</span>
-            </button>
+            <!-- Processing State -->
+            <div id="processing-state" class="hidden py-10 text-center">
+                <div class="w-12 h-12 mx-auto mb-4 rounded-full border-4 border-blue-200 dark:border-blue-900 border-t-blue-600 dark:border-t-blue-400 animate-spin"></div>
+                <h3 class="text-base font-semibold">Bundling Assets &amp; Resolving Paths...</h3>
+                <p id="processing-detail" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mapping relative URLs to Blob memory</p>
+            </div>
 
-            <button data-tab="tab-html" class="tab-btn flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg mx-1 my-0.5 transition text-left">
-                <i class="fa-solid fa-code w-4 text-center text-orange-400"></i>
-                <span>HTML Source</span>
-                <span id="badgeHtml" class="ml-auto text-[10px] px-1.5 py-0.2 bg-slate-800 rounded border border-slate-700 text-slate-400 font-mono">0 KB</span>
-            </button>
+            <!-- Loaded Project Summary & Launch Controls -->
+            <div id="project-ready" class="hidden space-y-6">
+                <!-- Top Summary Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h3 id="folder-name" class="font-semibold text-base truncate">project-folder</h3>
+                                <span id="entry-badge" class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 shrink-0">
+                                    index.html
+                                </span>
+                            </div>
+                            <p id="folder-stats" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                0 files processed • 0 KB total
+                            </p>
+                        </div>
+                    </div>
 
-            <button data-tab="tab-css" class="tab-btn flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg mx-1 my-0.5 transition text-left">
-                <i class="fa-solid fa-hashtag w-4 text-center text-blue-400"></i>
-                <span>CSS Stylesheets</span>
-                <span id="badgeCss" class="ml-auto text-[10px] px-1.5 py-0.2 bg-slate-800 rounded border border-slate-700 text-slate-400 font-mono">0</span>
-            </button>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <button type="button" id="reset-btn" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            Change Folder
+                        </button>
+                        <button type="button" id="launch-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2 cursor-pointer">
+                            <span>Open in about:blank</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
 
-            <button data-tab="tab-js" class="tab-btn flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg mx-1 my-0.5 transition text-left">
-                <i class="fa-brands fa-js w-4 text-center text-yellow-400"></i>
-                <span>JavaScript Scripts</span>
-                <span id="badgeJs" class="ml-auto text-[10px] px-1.5 py-0.2 bg-slate-800 rounded border border-slate-700 text-slate-400 font-mono">0</span>
-            </button>
+                <!-- Asset Breakdown Pills -->
+                <div id="asset-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <!-- Populated via JS -->
+                </div>
 
-            <button data-tab="tab-meta" class="tab-btn flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg mx-1 my-0.5 transition text-left">
-                <i class="fa-solid fa-list-check w-4 text-center text-emerald-400"></i>
-                <span>Meta &amp; Assets</span>
-            </button>
+                <!-- File Explorer Tree Preview -->
+                <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Bundled Directory Contents</span>
+                        <span id="file-count-label" class="text-xs text-slate-400">0 items</span>
+                    </div>
+                    <div id="file-list" class="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+                        <!-- File rows populated via JS -->
+                    </div>
+                </div>
+            </div>
 
-            <button data-tab="tab-editor" class="tab-btn flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg mx-1 my-0.5 transition text-left">
-                <i class="fa-solid fa-pen-to-square w-4 text-center text-purple-400"></i>
-                <span>Interactive Sandbox</span>
-            </button>
         </div>
 
-        <!-- Tab Content Viewports -->
-        <main class="flex-1 bg-slate-950 flex flex-col min-w-0 relative">
-
-            <!-- TAB 1: Live iFrame Preview -->
-            <section id="tab-preview" class="tab-content flex-1 flex flex-col h-full active">
-                <!-- Device Viewport Control Bar -->
-                <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-2 flex items-center justify-between flex-wrap gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs text-slate-400 font-medium">Viewport:</span>
-                        <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
-                            <button id="deviceDesktop" class="viewport-btn active px-2.5 py-1 text-xs rounded text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Full Width">
-                                <i class="fa-solid fa-desktop"></i> Desktop
-                            </button>
-                            <button id="deviceTablet" class="viewport-btn px-2.5 py-1 text-xs rounded text-slate-300 hover:text-white transition flex items-center gap-1.5" title="768px Width">
-                                <i class="fa-solid fa-tablet-screen-button"></i> Tablet
-                            </button>
-                            <button id="deviceMobile" class="viewport-btn px-2.5 py-1 text-xs rounded text-slate-300 hover:text-white transition flex items-center gap-1.5" title="375px Width">
-                                <i class="fa-solid fa-mobile-screen-button"></i> Mobile
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button id="reloadIframeBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded text-xs flex items-center gap-1.5 border border-slate-700 transition" title="Reload frame">
-                            <i class="fa-solid fa-rotate-right"></i> Reload Frame
-                        </button>
-                        <button id="openExternalBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded text-xs flex items-center gap-1.5 border border-slate-700 transition" title="Open in new window">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open External
-                        </button>
-                        <button id="renderProxiedDocBtn" class="bg-indigo-900/60 hover:bg-indigo-800/80 text-indigo-300 px-3 py-1 rounded text-xs flex items-center gap-1.5 border border-indigo-700/50 transition" title="Render fetched DOM in frame">
-                            <i class="fa-solid fa-shield-halved"></i> Render via Proxy DOM
-                        </button>
-                    </div>
+        <!-- Helpful Technical Notes -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
+                <div class="font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-500"></i>
+                    Private &amp; Local
                 </div>
-
-                <!-- iFrame Container -->
-                <div class="flex-1 bg-slate-900/40 p-4 flex items-center justify-center overflow-auto relative">
-                    <div id="iframeWrapper" class="w-full h-full bg-white rounded-xl shadow-2xl transition-all duration-300 overflow-hidden flex flex-col relative border border-slate-700">
-                        <!-- Header browser bar -->
-                        <div class="bg-slate-200 border-b border-slate-300 px-3 py-1.5 flex items-center justify-between text-slate-600 text-xs">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-green-400 inline-block"></span>
-                            </div>
-                            <div class="truncate max-w-xs font-mono text-[11px] text-slate-500" id="iframeTitleBar">
-                                example.com
-                            </div>
-                            <div id="iframeStatusBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 font-semibold">
-                                DIRECT IFRAME
-                            </div>
-                        </div>
-
-                        <!-- Main iFrame -->
-                        <iframe 
-                            id="siteIframe" 
-                            src="about:blank"
-                            class="w-full flex-1 border-none bg-white"
-                            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                            referrerpolicy="no-referrer"
-                            title="Site Preview"
-                        ></iframe>
-
-                        <!-- Loading Overlay -->
-                        <div id="iframeLoadingOverlay" class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center text-white transition-opacity duration-300 z-10 hidden opacity-0">
-                            <div class="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-                            <p class="text-sm font-medium text-slate-200" id="loadingText">Loading target website...</p>
-                            <p class="text-xs text-slate-400 mt-1" id="loadingSubtext">Fetching HTML &amp; iframe renderer</p>
-                        </div>
-                    </div>
+                Your files never leave your browser. Everything is processed locally via the FileReader and Blob APIs.
+            </div>
+            <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
+                <div class="font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-4 h-4 text-indigo-500"></i>
+                    Deep Asset Linking
                 </div>
-            </section>
-
-            <!-- TAB 2: HTML Source Code -->
-            <section id="tab-html" class="tab-content flex-1 flex-col h-full hidden">
-                <div class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-code text-orange-400"></i>
-                        <span class="font-semibold text-sm">HTML Markup</span>
-                        <span id="htmlLineCount" class="text-xs text-slate-400 font-mono">0 lines</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="copyHtmlBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded text-xs flex items-center gap-1.5 border border-slate-700 transition">
-                            <i class="fa-regular fa-copy"></i> Copy HTML
-                        </button>
-                    </div>
+                Automatically rewrites relative <code class="text-[11px]">src</code>, <code class="text-[11px]">href</code>, CSS <code class="text-[11px]">url()</code>, and sub-HTML links to work in blank tabs.
+            </div>
+            <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
+                <div class="font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
+                    <i data-lucide="window" class="w-4 h-4 text-emerald-500"></i>
+                    Popup Permission
                 </div>
-                <div class="flex-1 overflow-auto p-4 bg-slate-950 font-mono text-xs">
-                    <pre><code id="htmlCodeContainer" class="language-html">Waiting for URL entry...</code></pre>
-                </div>
-            </section>
+                Ensure popups aren't blocked for this page so the <code class="text-[11px]">about:blank</code> tab opens immediately on click.
+            </div>
+        </div>
+    </main>
 
-            <!-- TAB 3: CSS Stylesheet Inspector -->
-            <section id="tab-css" class="tab-content flex-1 flex-col h-full hidden">
-                <div class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-hashtag text-blue-400"></i>
-                        <span class="font-semibold text-sm">CSS Stylesheets &amp; Styles</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <select id="cssFileSelector" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-indigo-500 max-w-xs">
-                            <option value="inline">Inline &amp; Embedded Styles (&lt;style&gt;)</option>
-                        </select>
-                        <button id="copyCssBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded text-xs flex items-center gap-1.5 border border-slate-700 transition">
-                            <i class="fa-regular fa-copy"></i> Copy CSS
-                        </button>
-                    </div>
-                </div>
-                <div class="flex-1 overflow-auto p-4 bg-slate-950 font-mono text-xs">
-                    <pre><code id="cssCodeContainer" class="language-css">No CSS extracted yet.</code></pre>
-                </div>
-            </section>
-
-            <!-- TAB 4: JavaScript Scripts Inspector -->
-            <section id="tab-js" class="tab-content flex-1 flex-col h-full hidden">
-                <div class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-brands fa-js text-yellow-400"></i>
-                        <span class="font-semibold text-sm">JavaScript Scripts</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <select id="jsFileSelector" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-indigo-500 max-w-xs">
-                            <option value="inline">Inline JavaScript Scripts (&lt;script&gt;)</option>
-                        </select>
-                        <button id="copyJsBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded text-xs flex items-center gap-1.5 border border-slate-700 transition">
-                            <i class="fa-regular fa-copy"></i> Copy JS
-                        </button>
-                    </div>
-                </div>
-                <div class="flex-1 overflow-auto p-4 bg-slate-950 font-mono text-xs">
-                    <pre><code id="jsCodeContainer" class="language-javascript">No JavaScript extracted yet.</code></pre>
-                </div>
-            </section>
-
-            <!-- TAB 5: Meta, Links & Asset Inspector -->
-            <section id="tab-meta" class="tab-content flex-1 flex-col h-full hidden overflow-auto p-6 space-y-6">
-                <!-- Page Info Summary Card -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
-                    <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-info text-indigo-400"></i> Target Page Metadata
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm" id="metaDetailsGrid">
-                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
-                            <span class="text-xs text-slate-500 uppercase font-semibold">Page Title</span>
-                            <p class="font-medium text-slate-200 mt-1" id="metaPageTitle">N/A</p>
-                        </div>
-                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
-                            <span class="text-xs text-slate-500 uppercase font-semibold">Resolved URL</span>
-                            <p class="font-mono text-xs text-indigo-400 mt-1 truncate" id="metaResolvedUrl">N/A</p>
-                        </div>
-                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 col-span-1 md:col-span-2">
-                            <span class="text-xs text-slate-500 uppercase font-semibold">Description</span>
-                            <p class="text-xs text-slate-300 mt-1" id="metaDescription">N/A</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Extracted Meta Tags Table -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
-                    <h3 class="text-base font-semibold text-white mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-tags text-emerald-400"></i> All Meta Tags
-                    </h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs border-collapse">
-                            <thead>
-                                <tr class="border-b border-slate-800 text-slate-400 font-mono">
-                                    <th class="p-2">Name / Property</th>
-                                    <th class="p-2">Content</th>
-                                </tr>
-                            </thead>
-                            <tbody id="metaTagsTableBody" class="divide-y divide-slate-800 text-slate-300 font-mono">
-                                <tr><td colspan="2" class="p-3 text-slate-500">No meta tags loaded yet.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Page Assets Summary -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Images List -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
-                        <h3 class="text-base font-semibold text-white mb-3 flex items-center justify-between">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-image text-purple-400"></i> Detected Images</span>
-                            <span id="imgCountBadge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">0</span>
-                        </h3>
-                        <ul id="imageListContainer" class="space-y-2 max-h-60 overflow-y-auto text-xs text-slate-300 font-mono">
-                            <li class="text-slate-500">No images extracted yet.</li>
-                        </ul>
-                    </div>
-
-                    <!-- External Links List -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
-                        <h3 class="text-base font-semibold text-white mb-3 flex items-center justify-between">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-link text-cyan-400"></i> External Links</span>
-                            <span id="linkCountBadge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">0</span>
-                        </h3>
-                        <ul id="linkListContainer" class="space-y-2 max-h-60 overflow-y-auto text-xs text-slate-300 font-mono">
-                            <li class="text-slate-500">No links extracted yet.</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAB 6: Interactive Live Sandbox Code Editor -->
-            <section id="tab-editor" class="tab-content flex-1 flex-col h-full hidden">
-                <div class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-pen-to-square text-purple-400"></i>
-                        <span class="font-semibold text-sm">Interactive Live Sandbox</span>
-                    </div>
-                    <button id="runInjectedCodeBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded text-xs font-semibold flex items-center gap-2 shadow-md transition">
-                        <i class="fa-solid fa-play"></i> Render Custom Modified DOM
-                    </button>
-                </div>
-                
-                <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 overflow-hidden">
-                    <!-- Code Editor Textarea -->
-                    <div class="flex flex-col border-r border-slate-800 bg-slate-950">
-                        <div class="bg-slate-900/60 px-3 py-1.5 text-xs text-slate-400 font-mono border-b border-slate-800 flex justify-between items-center">
-                            <span>Editable Source Code</span>
-                            <button id="resetSandboxBtn" class="hover:text-white"><i class="fa-solid fa-rotate-left"></i> Reset to Fetched</button>
-                        </div>
-                        <textarea 
-                            id="sandboxTextarea" 
-                            class="flex-1 w-full bg-slate-950 text-slate-200 font-mono text-xs p-4 focus:outline-none resize-none leading-relaxed"
-                            placeholder="Source code will appear here for editing..."
-                            spellcheck="false"
-                        ></textarea>
-                    </div>
-
-                    <!-- Sandbox Live Output Frame -->
-                    <div class="flex flex-col bg-slate-900/30">
-                        <div class="bg-slate-900/60 px-3 py-1.5 text-xs text-slate-400 font-mono border-b border-slate-800">
-                            Rendered Modified Preview (<code class="text-purple-400">srcdoc</code>)
-                        </div>
-                        <div class="flex-1 p-2 bg-slate-900/50">
-                            <iframe id="sandboxIframe" class="w-full h-full bg-white rounded-lg border border-slate-700 shadow-inner" title="Sandbox Output"></iframe>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </main>
-    </div>
-
-    <!-- Notification Toast -->
-    <div id="toastNotification" class="fixed bottom-5 right-5 bg-indigo-600 text-white px-4 py-2.5 rounded-lg shadow-xl text-sm font-medium flex items-center gap-2 translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
-        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
-        <span id="toastMessage">Action completed successfully!</span>
-    </div>
-
-    <!-- Application Logic Script -->
     <script>
-        // Global error boundary to suppress frame cross-origin exceptions
-        window.addEventListener('error', function(e) {
-            if (e.message && e.message.includes('SecurityError')) {
-                console.warn('Suppressed frame security restriction:', e.message);
-                e.preventDefault();
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // DOM Elements
+        const folderInput = document.getElementById('folder-input');
+        const dropZone = document.getElementById('drop-zone');
+        const selectFolderBtn = document.getElementById('select-folder-btn');
+        const processingState = document.getElementById('processing-state');
+        const processingDetail = document.getElementById('processing-detail');
+        const projectReady = document.getElementById('project-ready');
+        const folderNameEl = document.getElementById('folder-name');
+        const entryBadgeEl = document.getElementById('entry-badge');
+        const folderStatsEl = document.getElementById('folder-stats');
+        const assetPillsEl = document.getElementById('asset-pills');
+        const fileListEl = document.getElementById('file-list');
+        const fileCountLabel = document.getElementById('file-count-label');
+        const launchBtn = document.getElementById('launch-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Status Banner Elements
+        const statusBanner = document.getElementById('status-banner');
+        const statusIcon = document.getElementById('status-icon');
+        const statusTitle = document.getElementById('status-title');
+        const statusDesc = document.getElementById('status-desc');
+
+        // Application State
+        let activeBlobUrls = [];
+        let compiledEntryHtml = null;
+        let rootFolderName = 'Site Preview';
+
+        /**
+         * Displays an inline status banner (replaces native alert/confirm)
+         */
+        function showStatus(type, title, description) {
+            statusBanner.classList.remove(
+                'hidden',
+                'bg-red-50', 'border-red-200', 'text-red-800', 'dark:bg-red-950/50', 'dark:border-red-800/60', 'dark:text-red-300',
+                'bg-amber-50', 'border-amber-200', 'text-amber-800', 'dark:bg-amber-950/50', 'dark:border-amber-800/60', 'dark:text-amber-300',
+                'bg-blue-50', 'border-blue-200', 'text-blue-800', 'dark:bg-blue-950/50', 'dark:border-blue-800/60', 'dark:text-blue-300'
+            );
+
+            if (type === 'error') {
+                statusBanner.classList.add('bg-red-50', 'border-red-200', 'text-red-800', 'dark:bg-red-950/50', 'dark:border-red-800/60', 'dark:text-red-300');
+                statusIcon.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-red-600 dark:text-red-400"></i>`;
+            } else if (type === 'warning') {
+                statusBanner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800', 'dark:bg-amber-950/50', 'dark:border-amber-800/60', 'dark:text-amber-300');
+                statusIcon.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>`;
+            } else {
+                statusBanner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800', 'dark:bg-blue-950/50', 'dark:border-blue-800/60', 'dark:text-blue-300');
+                statusIcon.innerHTML = `<i data-lucide="info" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>`;
+            }
+
+            statusTitle.textContent = title;
+            statusDesc.textContent = description;
+            lucide.createIcons();
+        }
+
+        function hideStatus() {
+            statusBanner.classList.add('hidden');
+        }
+
+        /**
+         * Cleans up previously generated Blob URLs to prevent memory leaks
+         */
+        function revokeAllBlobs() {
+            activeBlobUrls.forEach(url => {
+                try { URL.revokeObjectURL(url); } catch (e) {}
+            });
+            activeBlobUrls = [];
+            compiledEntryHtml = null;
+        }
+
+        /**
+         * Formats bytes into human-readable file sizes
+         */
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        /**
+         * Normalizes relative paths (resolves '.' and '..')
+         */
+        function resolveRelativePath(baseDir, relativePath) {
+            // Strip query strings or hashes for lookup, preserve them after
+            const [cleanPath, suffix] = relativePath.split(/(?=[?#])/);
+            if (!cleanPath) return relativePath;
+
+            const stack = baseDir ? baseDir.split('/').filter(Boolean) : [];
+            const parts = cleanPath.split('/');
+
+            for (const part of parts) {
+                if (part === '.' || part === '') continue;
+                if (part === '..') {
+                    if (stack.length > 0) stack.pop();
+                } else {
+                    stack.push(part);
+                }
+            }
+            return stack.join('/') + (suffix || '');
+        }
+
+        /**
+         * Checks if a URL is external, data URI, anchor, or already a blob
+         */
+        function isExternalOrSpecialUrl(url) {
+            if (!url) return true;
+            const trimmed = url.trim();
+            return (
+                trimmed.startsWith('http://') ||
+                trimmed.startsWith('https://') ||
+                trimmed.startsWith('//') ||
+                trimmed.startsWith('data:') ||
+                trimmed.startsWith('blob:') ||
+                trimmed.startsWith('mailto:') ||
+                trimmed.startsWith('tel:') ||
+                trimmed.startsWith('javascript:') ||
+                trimmed.startsWith('#')
+            );
+        }
+
+        /**
+         * Rewrites CSS url(...) and @import references to point to mapped Blob URLs
+         */
+        function rewriteCssContent(cssText, cssFilePath, blobMap) {
+            const baseDir = cssFilePath.includes('/') ? cssFilePath.substring(0, cssFilePath.lastIndexOf('/')) : '';
+
+            // Rewrite @import "..." or @import '...'
+            let rewritten = cssText.replace(/@import\s+(?:url\(\s*)?['"]?([^'"\)]+)['"]?\s*\)?/gi, (match, rawUrl) => {
+                if (isExternalOrSpecialUrl(rawUrl)) return match;
+                const resolved = resolveRelativePath(baseDir, rawUrl.trim());
+                const [pathOnly, suffix] = resolved.split(/(?=[?#])/);
+                if (blobMap.has(pathOnly)) {
+                    return `@import url("${blobMap.get(pathOnly)}${suffix || ''}")`;
+                }
+                return match;
+            });
+
+            // Rewrite url(...)
+            rewritten = rewritten.replace(/url\(\s*(['"]?)([^'"\)]+)\1\s*\)/gi, (match, quote, rawUrl) => {
+                if (isExternalOrSpecialUrl(rawUrl)) return match;
+                const resolved = resolveRelativePath(baseDir, rawUrl.trim());
+                const [pathOnly, suffix] = resolved.split(/(?=[?#])/);
+                if (blobMap.has(pathOnly)) {
+                    return `url("${blobMap.get(pathOnly)}${suffix || ''}")`;
+                }
+                return match;
+            });
+
+            return rewritten;
+        }
+
+        /**
+         * Rewrites JS relative imports (ES Modules) so modular JS apps work smoothly
+         */
+        function rewriteJsContent(jsText, jsFilePath, blobMap) {
+            const baseDir = jsFilePath.includes('/') ? jsFilePath.substring(0, jsFilePath.lastIndexOf('/')) : '';
+            // Match static ES module imports: import ... from './file.js' or import './file.js'
+            return jsText.replace(/(import\s+(?:[\s\S]*?\s+from\s+)?['"])(\.[^'"]+)(['"])/g, (match, prefix, relPath, suffix) => {
+                const resolved = resolveRelativePath(baseDir, relPath.trim());
+                const [pathOnly, queryHash] = resolved.split(/(?=[?#])/);
+                if (blobMap.has(pathOnly)) {
+                    return `${prefix}${blobMap.get(pathOnly)}${queryHash || ''}${suffix}`;
+                }
+                return match;
+            });
+        }
+
+        /**
+         * Rewrites an HTML document's asset attributes & inline styles to use Blob URLs
+         */
+        function rewriteHtmlContent(htmlText, htmlFilePath, blobMap) {
+            const baseDir = htmlFilePath.includes('/') ? htmlFilePath.substring(0, htmlFilePath.lastIndexOf('/')) : '';
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, 'text/html');
+
+            // Helper to map an attribute on matching elements
+            const rewriteAttr = (selector, attrName) => {
+                doc.querySelectorAll(selector).forEach(el => {
+                    const rawVal = el.getAttribute(attrName);
+                    if (!rawVal || isExternalOrSpecialUrl(rawVal)) return;
+
+                    // Handle leading slash relative to root vs relative to current HTML file
+                    const cleanRaw = rawVal.startsWith('/') ? rawVal.slice(1) : rawVal;
+                    const resolved = rawVal.startsWith('/')
+                        ? resolveRelativePath('', cleanRaw)
+                        : resolveRelativePath(baseDir, cleanRaw);
+
+                    const [pathOnly, suffix] = resolved.split(/(?=[?#])/);
+                    if (blobMap.has(pathOnly)) {
+                        el.setAttribute(attrName, blobMap.get(pathOnly) + (suffix || ''));
+                    }
+                });
+            };
+
+            // Standard resource attributes
+            rewriteAttr('[src]', 'src');
+            rewriteAttr('link[href]', 'href');
+            rewriteAttr('a[href]', 'href');
+            rewriteAttr('video[poster]', 'poster');
+            rewriteAttr('object[data]', 'data');
+            rewriteAttr('use[href]', 'href');
+            rewriteAttr('use[xlink\\:href]', 'xlink:href');
+
+            // Handle srcset (responsive images)
+            doc.querySelectorAll('[srcset]').forEach(el => {
+                const srcset = el.getAttribute('srcset');
+                if (!srcset) return;
+                const rewrittenSet = srcset.split(',').map(entry => {
+                    const parts = entry.trim().split(/\s+/);
+                    const rawUrl = parts[0];
+                    if (!rawUrl || isExternalOrSpecialUrl(rawUrl)) return entry;
+                    const cleanRaw = rawUrl.startsWith('/') ? rawUrl.slice(1) : rawUrl;
+                    const resolved = rawVal => rawVal.startsWith('/')
+                        ? resolveRelativePath('', cleanRaw)
+                        : resolveRelativePath(baseDir, cleanRaw);
+                    const target = resolved(rawUrl);
+                    const [pathOnly, suffix] = target.split(/(?=[?#])/);
+                    if (blobMap.has(pathOnly)) {
+                        parts[0] = blobMap.get(pathOnly) + (suffix || '');
+                    }
+                    return parts.join(' ');
+                }).join(', ');
+                el.setAttribute('srcset', rewrittenSet);
+            });
+
+            // Rewrite <style> blocks inside HTML
+            doc.querySelectorAll('style').forEach(styleEl => {
+                styleEl.textContent = rewriteCssContent(styleEl.textContent, htmlFilePath, blobMap);
+            });
+
+            // Rewrite inline style="..." attributes
+            doc.querySelectorAll('[style]').forEach(el => {
+                const inlineStyle = el.getAttribute('style');
+                if (inlineStyle && inlineStyle.includes('url(')) {
+                    el.setAttribute('style', rewriteCssContent(inlineStyle, htmlFilePath, blobMap));
+                }
+            });
+
+            // Serialize back to full HTML string including Doctype
+            const doctype = doc.doctype
+                ? `<!DOCTYPE ${doc.doctype.name}${doc.doctype.publicId ? ` PUBLIC "${doc.doctype.publicId}"` : ''}${doc.doctype.systemId ? ` "${doc.doctype.systemId}"` : ''}>\n`
+                : '<!DOCTYPE html>\n';
+
+            return doctype + doc.documentElement.outerHTML;
+        }
+
+        /**
+         * Determines an appropriate MIME type if browser leaves File.type empty
+         */
+        function getMimeType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const mimeMap = {
+                'html': 'text/html',
+                'htm': 'text/html',
+                'css': 'text/css',
+                'js': 'application/javascript',
+                'mjs': 'application/javascript',
+                'json': 'application/json',
+                'svg': 'image/svg+xml',
+                'png': 'image/png',
+                'jpg': 'image/jpeg',
+                'jpeg': 'image/jpeg',
+                'gif': 'image/gif',
+                'webp': 'image/webp',
+                'ico': 'image/x-icon',
+                'woff': 'font/woff',
+                'woff2': 'font/woff2',
+                'ttf': 'font/ttf',
+                'otf': 'font/otf',
+                'mp4': 'video/mp4',
+                'webm': 'video/webm',
+                'mp3': 'audio/mpeg',
+                'wav': 'audio/wav',
+                'pdf': 'application/pdf',
+                'txt': 'text/plain',
+                'xml': 'application/xml',
+                'wasm': 'application/wasm'
+            };
+            return mimeMap[ext] || 'application/octet-stream';
+        }
+
+        /**
+         * Processes an array of File objects (with normalized relativePath)
+         */
+        async function processFolderFiles(fileEntries) {
+            hideStatus();
+            revokeAllBlobs();
+
+            if (!fileEntries || fileEntries.length === 0) {
+                showStatus('warning', 'Empty Folder', 'The selected folder does not contain any files.');
+                return;
+            }
+
+            // Show processing UI
+            dropZone.classList.add('hidden');
+            projectReady.classList.add('hidden');
+            processingState.classList.remove('hidden');
+
+            try {
+                // Determine common root folder prefix and strip it so paths are relative to the uploaded folder
+                const firstPath = fileEntries[0].relativePath;
+                const rootPrefix = firstPath.includes('/') ? firstPath.split('/')[0] + '/' : '';
+                rootFolderName = rootPrefix ? rootPrefix.replace('/', '') : 'Uploaded Folder';
+
+                const normalizedFiles = fileEntries
+                    .map(entry => {
+                        const rel = rootPrefix && entry.relativePath.startsWith(rootPrefix)
+                            ? entry.relativePath.slice(rootPrefix.length)
+                            : entry.relativePath;
+                        return {
+                            path: rel,
+                            file: entry.file
+                        };
+                    })
+                    .filter(item => item.path && !item.path.split('/').some(seg => seg.startsWith('.DS_Store')));
+
+                // Find index.html (prefer root index.html, otherwise shallowest index.html)
+                const htmlCandidates = normalizedFiles.filter(f => f.path.toLowerCase().endsWith('index.html'));
+                htmlCandidates.sort((a, b) => a.path.split('/').length - b.path.split('/').length);
+
+                if (htmlCandidates.length === 0) {
+                    processingState.classList.add('hidden');
+                    dropZone.classList.remove('hidden');
+                    showStatus(
+                        'error',
+                        'Missing index.html',
+                        'The uploaded folder must contain an index.html file at its root (or inside a subfolder). Please check your folder and try again.'
+                    );
+                    return;
+                }
+
+                const entryFile = htmlCandidates[0];
+
+                // Step 1: Create initial Blob URLs for all binary/static assets (images, fonts, media, etc.)
+                const blobMap = new Map();
+                const cssFiles = [];
+                const jsFiles = [];
+                const htmlFiles = [];
+
+                let totalBytes = 0;
+                const stats = { html: 0, css: 0, js: 0, assets: 0 };
+
+                for (const item of normalizedFiles) {
+                    totalBytes += item.file.size;
+                    const lower = item.path.toLowerCase();
+                    if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+                        htmlFiles.push(item);
+                        stats.html++;
+                    } else if (lower.endsWith('.css')) {
+                        cssFiles.push(item);
+                        stats.css++;
+                    } else if (lower.endsWith('.js') || lower.endsWith('.mjs')) {
+                        jsFiles.push(item);
+                        stats.js++;
+                    } else {
+                        const mime = item.file.type || getMimeType(item.path);
+                        const blob = new Blob([item.file], { type: mime });
+                        const url = URL.createObjectURL(blob);
+                        activeBlobUrls.push(url);
+                        blobMap.set(item.path, url);
+                        stats.assets++;
+                    }
+                }
+
+                // Step 2: Process JS files (rewrite relative ES imports) and register their Blob URLs
+                processingDetail.textContent = 'Resolving JavaScript modules...';
+                for (const jsItem of jsFiles) {
+                    const rawText = await jsItem.file.text();
+                    const rewrittenJs = rewriteJsContent(rawText, jsItem.path, blobMap);
+                    const blob = new Blob([rewrittenJs], { type: 'application/javascript' });
+                    const url = URL.createObjectURL(blob);
+                    activeBlobUrls.push(url);
+                    blobMap.set(jsItem.path, url);
+                }
+
+                // Step 3: Process CSS files (rewrite url() & @import) and register their Blob URLs
+                processingDetail.textContent = 'Rewriting CSS asset references...';
+                for (const cssItem of cssFiles) {
+                    const rawText = await cssItem.file.text();
+                    const rewrittenCss = rewriteCssContent(rawText, cssItem.path, blobMap);
+                    const blob = new Blob([rewrittenCss], { type: 'text/css' });
+                    const url = URL.createObjectURL(blob);
+                    activeBlobUrls.push(url);
+                    blobMap.set(cssItem.path, url);
+                }
+
+                // Step 4: Process secondary HTML files (so multi-page <a href="about.html"> navigation works)
+                processingDetail.textContent = 'Linking HTML pages...';
+                for (const htmlItem of htmlFiles) {
+                    if (htmlItem.path === entryFile.path) continue;
+                    const rawHtml = await htmlItem.file.text();
+                    const rewrittenSubHtml = rewriteHtmlContent(rawHtml, htmlItem.path, blobMap);
+                    const blob = new Blob([rewrittenSubHtml], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    activeBlobUrls.push(url);
+                    blobMap.set(htmlItem.path, url);
+                }
+
+                // Step 5: Process the main entry index.html
+                processingDetail.textContent = 'Finalizing entry document...';
+                const entryRawHtml = await entryFile.file.text();
+                compiledEntryHtml = rewriteHtmlContent(entryRawHtml, entryFile.path, blobMap);
+
+                // Update UI with project details
+                renderProjectSummary(normalizedFiles, entryFile.path, totalBytes, stats);
+
+            } catch (err) {
+                console.error('Error bundling folder:', err);
+                processingState.classList.add('hidden');
+                dropZone.classList.remove('hidden');
+                showStatus('error', 'Processing Failed', err.message || 'An unexpected error occurred while reading the folder.');
+            }
+        }
+
+        /**
+         * Updates the UI once the folder has been successfully bundled
+         */
+        function renderProjectSummary(files, entryPath, totalBytes, stats) {
+            processingState.classList.add('hidden');
+            projectReady.classList.remove('hidden');
+
+            folderNameEl.textContent = rootFolderName;
+            entryBadgeEl.textContent = entryPath;
+            folderStatsEl.textContent = `${files.length} file${files.length === 1 ? '' : 's'} bundled • ${formatBytes(totalBytes)} total`;
+            fileCountLabel.textContent = `${files.length} item${files.length === 1 ? '' : 's'}`;
+
+            // Render Asset Pills
+            assetPillsEl.innerHTML = `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">HTML Pages</span>
+                    <span class="text-sm font-bold text-orange-600 dark:text-orange-400">${stats.html}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Stylesheets</span>
+                    <span class="text-sm font-bold text-blue-600 dark:text-blue-400">${stats.css}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Scripts</span>
+                    <span class="text-sm font-bold text-amber-600 dark:text-amber-400">${stats.js}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Media &amp; Other</span>
+                    <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">${stats.assets}</span>
+                </div>
+            `;
+
+            // Sort files alphabetically (entry file first)
+            const sortedFiles = [...files].sort((a, b) => {
+                if (a.path === entryPath) return -1;
+                if (b.path === entryPath) return 1;
+                return a.path.localeCompare(b.path);
+            });
+
+            // Render File List
+            fileListEl.innerHTML = sortedFiles.map(item => {
+                const isEntry = item.path === entryPath;
+                const ext = item.path.split('.').pop().toLowerCase();
+                let iconName = 'file';
+                let iconColor = 'text-slate-400';
+
+                if (['html', 'htm'].includes(ext)) { iconName = 'file-code-2'; iconColor = 'text-orange-500'; }
+                else if (ext === 'css') { iconName = 'palette'; iconColor = 'text-blue-500'; }
+                else if (['js', 'mjs'].includes(ext)) { iconName = 'file-json'; iconColor = 'text-amber-500'; }
+                else if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico'].includes(ext)) { iconName = 'image'; iconColor = 'text-emerald-500'; }
+                else if (['mp4', 'webm', 'mp3', 'wav'].includes(ext)) { iconName = 'film'; iconColor = 'text-purple-500'; }
+
+                return `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                            <span class="font-mono truncate ${isEntry ? 'font-semibold text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}">${item.path}</span>
+                            ${isEntry ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">ENTRY</span>' : ''}
+                        </div>
+                        <span class="text-slate-400 dark:text-slate-500 shrink-0 font-mono">${formatBytes(item.file.size)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Opens the compiled site inside a brand new about:blank tab
+         */
+        function openInAboutBlank() {
+            if (!compiledEntryHtml) {
+                showStatus('error', 'Nothing to Launch', 'Please upload a valid folder containing an index.html file first.');
+                return;
+            }
+
+            const newTab = window.open('about:blank', '_blank');
+            if (!newTab) {
+                showStatus(
+                    'warning',
+                    'Popup Blocked by Browser',
+                    'Your browser blocked the about:blank window from opening. Please allow popups for this site and click "Open in about:blank" again.'
+                );
+                return;
+            }
+
+            try {
+                newTab.document.open();
+                newTab.document.write(compiledEntryHtml);
+                newTab.document.close();
+            } catch (err) {
+                console.error('Failed writing to about:blank:', err);
+                showStatus('error', 'Render Error', 'Could not write the bundled site to the new tab: ' + err.message);
+            }
+        }
+
+        // Event Listeners: Folder Picker Button & Dropzone Click
+        selectFolderBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            folderInput.click();
+        });
+
+        dropZone.addEventListener('click', () => {
+            folderInput.click();
+        });
+
+        folderInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+            const entries = files.map(file => ({
+                file,
+                relativePath: file.webkitRelativePath || file.name
+            }));
+            processFolderFiles(entries);
+            // Reset input so selecting the same folder again triggers change
+            folderInput.value = '';
+        });
+
+        // Drag & Drop Support (Supports dragging an entire folder via DataTransferItem.webkitGetAsEntry)
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drop-zone-active');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drop-zone-active');
+        });
+
+        dropZone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drop-zone-active');
+
+            const items = e.dataTransfer?.items;
+            if (!items || items.length === 0) return;
+
+            const collectedEntries = [];
+
+            // Recursively traverse dropped FileSystemDirectoryEntry / FileSystemFileEntry
+            async function traverseEntry(entry, currentPath = '') {
+                if (entry.isFile) {
+                    const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+                    collectedEntries.push({
+                        file,
+                        relativePath: currentPath ? `${currentPath}/${entry.name}` : entry.name
+                    });
+                } else if (entry.isDirectory) {
+                    const dirReader = entry.createReader();
+                    const readBatch = () => new Promise((resolve, reject) => dirReader.readEntries(resolve, reject));
+                    let batch = await readBatch();
+                    while (batch.length > 0) {
+                        for (const child of batch) {
+                            await traverseEntry(child, currentPath ? `${currentPath}/${entry.name}` : entry.name);
+                        }
+                        batch = await readBatch();
+                    }
+                }
+            }
+
+            const entries = [];
+            for (let i = 0; i < items.length; i++) {
+                const webkitEntry = items[i].webkitGetAsEntry?.();
+                if (webkitEntry) entries.push(webkitEntry);
+            }
+
+            if (entries.length > 0) {
+                dropZone.classList.add('hidden');
+                processingState.classList.remove('hidden');
+                processingDetail.textContent = 'Scanning dropped folder structure...';
+
+                for (const entry of entries) {
+                    await traverseEntry(entry, '');
+                }
+                processFolderFiles(collectedEntries);
+            } else {
+                // Fallback if webkitGetAsEntry is unavailable
+                const fallbackFiles = Array.from(e.dataTransfer.files || []).map(f => ({
+                    file: f,
+                    relativePath: f.webkitRelativePath || f.name
+                }));
+                processFolderFiles(fallbackFiles);
             }
         });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            // DOM Elements
-            const urlForm = document.getElementById('urlForm');
-            const urlInput = document.getElementById('urlInput');
-            const clearUrlBtn = document.getElementById('clearUrlBtn');
-            const siteIframe = document.getElementById('siteIframe');
-            const iframeLoadingOverlay = document.getElementById('iframeLoadingOverlay');
-            const loadingText = document.getElementById('loadingText');
-            const loadingSubtext = document.getElementById('loadingSubtext');
-            const iframeTitleBar = document.getElementById('iframeTitleBar');
-            const iframeStatusBadge = document.getElementById('iframeStatusBadge');
-            const statusText = document.getElementById('statusText');
-            const statusIndicator = document.getElementById('statusIndicator');
-            const useProxyToggle = document.getElementById('useProxyToggle');
-
-            // Code Containers
-            const htmlCodeContainer = document.getElementById('htmlCodeContainer');
-            const cssCodeContainer = document.getElementById('cssCodeContainer');
-            const jsCodeContainer = document.getElementById('jsCodeContainer');
-            const cssFileSelector = document.getElementById('cssFileSelector');
-            const jsFileSelector = document.getElementById('jsFileSelector');
-
-            // Metadata Containers
-            const metaPageTitle = document.getElementById('metaPageTitle');
-            const metaResolvedUrl = document.getElementById('metaResolvedUrl');
-            const metaDescription = document.getElementById('metaDescription');
-            const metaTagsTableBody = document.getElementById('metaTagsTableBody');
-            const imageListContainer = document.getElementById('imageListContainer');
-            const linkListContainer = document.getElementById('linkListContainer');
-            const imgCountBadge = document.getElementById('imgCountBadge');
-            const linkCountBadge = document.getElementById('linkCountBadge');
-            const badgeHtml = document.getElementById('badgeHtml');
-            const badgeCss = document.getElementById('badgeCss');
-            const badgeJs = document.getElementById('badgeJs');
-
-            // Sandbox Elements
-            const sandboxTextarea = document.getElementById('sandboxTextarea');
-            const sandboxIframe = document.getElementById('sandboxIframe');
-            const runInjectedCodeBtn = document.getElementById('runInjectedCodeBtn');
-            const resetSandboxBtn = document.getElementById('resetSandboxBtn');
-
-            // Viewport buttons
-            const iframeWrapper = document.getElementById('iframeWrapper');
-            const deviceDesktop = document.getElementById('deviceDesktop');
-            const deviceTablet = document.getElementById('deviceTablet');
-            const deviceMobile = document.getElementById('deviceMobile');
-
-            // Application State
-            let currentTargetUrl = '';
-            let rawFetchedHtml = '';
-            let extractedStylesheets = [];
-            let extractedScripts = [];
-
-            // Toast helper
-            function showToast(msg, iconClass = 'fa-solid fa-circle-check') {
-                const toast = document.getElementById('toastNotification');
-                const toastMsg = document.getElementById('toastMessage');
-                const toastIcon = document.getElementById('toastIcon');
-                
-                toastMsg.textContent = msg;
-                toastIcon.className = iconClass;
-                toast.classList.remove('translate-y-20', 'opacity-0');
-                
-                setTimeout(() => {
-                    toast.classList.add('translate-y-20', 'opacity-0');
-                }, 3000);
-            }
-
-            // Copy Helper
-            function copyToClipboard(text, successMessage) {
-                if (!text || text.trim() === '') {
-                    showToast('Nothing to copy!', 'fa-solid fa-triangle-exclamation');
-                    return;
-                }
-                const textarea = document.createElement('textarea');
-                textarea.value = text;
-                document.body.appendChild(textarea);
-                textarea.select();
-                try {
-                    document.execCommand('copy');
-                    showToast(successMessage || 'Copied to clipboard!');
-                } catch (err) {
-                    showToast('Failed to copy', 'fa-solid fa-triangle-exclamation');
-                }
-                document.body.removeChild(textarea);
-            }
-
-            // URL Normalizer
-            function normalizeUrl(inputUrl) {
-                let url = inputUrl.trim();
-                if (!url) return '';
-                if (!/^https?:\/\//i.test(url)) {
-                    url = 'https://' + url;
-                }
-                return url;
-            }
-
-            // Safe Syntax Highlighting
-            function safeHighlight(element, codeText) {
-                if (!codeText) return;
-                if (codeText.length > 250000) {
-                    element.textContent = codeText.slice(0, 250000) + '\n\n/* --- Preview truncated due to file size (>250KB) --- */';
-                } else {
-                    element.textContent = codeText;
-                }
-                try {
-                    hljs.highlightElement(element);
-                } catch (e) {
-                    console.warn('Highlight failed:', e);
-                }
-            }
-
-            // Loading state toggle
-            function setLoading(isLoading, text = 'Loading website...', subtext = '') {
-                if (isLoading) {
-                    iframeLoadingOverlay.classList.remove('hidden');
-                    iframeLoadingOverlay.classList.remove('opacity-0');
-                    loadingText.textContent = text;
-                    loadingSubtext.textContent = subtext;
-                    statusIndicator.className = 'inline-block w-2 h-2 rounded-full bg-yellow-500 animate-ping';
-                    statusText.textContent = `Processing: ${currentTargetUrl}...`;
-                } else {
-                    iframeLoadingOverlay.classList.add('opacity-0');
-                    setTimeout(() => iframeLoadingOverlay.classList.add('hidden'), 300);
-                    statusIndicator.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
-                    statusText.textContent = `Loaded: ${currentTargetUrl}`;
-                }
-            }
-
-            // Tab Switching
-            const tabButtons = document.querySelectorAll('.tab-btn');
-            const tabContents = document.querySelectorAll('.tab-content');
-
-            tabButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const targetTabId = btn.getAttribute('data-tab');
-
-                    tabButtons.forEach(b => b.classList.remove('active', 'bg-slate-800', 'text-white'));
-                    tabContents.forEach(c => c.classList.add('hidden'));
-
-                    btn.classList.add('active', 'bg-slate-800', 'text-white');
-                    const activeContent = document.getElementById(targetTabId);
-                    if (activeContent) {
-                        activeContent.classList.remove('hidden');
-                        activeContent.classList.add('flex');
-                    }
-                });
-            });
-
-            // Viewport Switching
-            function setViewport(size) {
-                [deviceDesktop, deviceTablet, deviceMobile].forEach(b => b.classList.remove('active', 'bg-indigo-600', 'text-white'));
-                
-                if (size === 'desktop') {
-                    deviceDesktop.classList.add('active', 'bg-indigo-600', 'text-white');
-                    iframeWrapper.style.width = '100%';
-                } else if (size === 'tablet') {
-                    deviceTablet.classList.add('active', 'bg-indigo-600', 'text-white');
-                    iframeWrapper.style.width = '768px';
-                } else if (size === 'mobile') {
-                    deviceMobile.classList.add('active', 'bg-indigo-600', 'text-white');
-                    iframeWrapper.style.width = '375px';
-                }
-            }
-
-            deviceDesktop.addEventListener('click', () => setViewport('desktop'));
-            deviceTablet.addEventListener('click', () => setViewport('tablet'));
-            deviceMobile.addEventListener('click', () => setViewport('mobile'));
-
-            // URL Submission
-            urlForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const rawVal = urlInput.value;
-                if (!rawVal) return;
-
-                const formattedUrl = normalizeUrl(rawVal);
-                urlInput.value = formattedUrl;
-                currentTargetUrl = formattedUrl;
-
-                clearUrlBtn.classList.remove('hidden');
-                inspectWebsite(formattedUrl);
-            });
-
-            clearUrlBtn.addEventListener('click', () => {
-                urlInput.value = '';
-                clearUrlBtn.classList.add('hidden');
-                urlInput.focus();
-            });
-
-            urlInput.addEventListener('input', () => {
-                if (urlInput.value) {
-                    clearUrlBtn.classList.remove('hidden');
-                } else {
-                    clearUrlBtn.classList.add('hidden');
-                }
-            });
-
-            // Core Inspection Engine
-            async function inspectWebsite(url) {
-                setLoading(true, 'Connecting to Target Site...', 'Fetching HTML & iframe renderer');
-                iframeTitleBar.textContent = url;
-                iframeStatusBadge.textContent = 'DIRECT IFRAME';
-                iframeStatusBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 font-semibold';
-
-                try {
-                    siteIframe.src = url;
-                } catch (err) {
-                    console.warn('Direct iframe setting failed:', err);
-                }
-
-                try {
-                    await fetchAndAnalyzeSource(url);
-                } catch (err) {
-                    console.error('Fetch source error:', err);
-                    statusText.textContent = `Could not fetch raw source code for CORS restricted site.`;
-                } finally {
-                    setLoading(false);
-                }
-            }
-
-            // Fetch source with proxy failover
-            async function fetchAndAnalyzeSource(url) {
-                let htmlText = '';
-                let fetchSuccess = false;
-
-                loadingSubtext.textContent = 'Fetching HTML via proxy...';
-
-                if (useProxyToggle.checked) {
-                    // Proxy 1: AllOrigins
-                    try {
-                        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-                        const res = await fetch(proxyUrl);
-                        if (res.ok) {
-                            const data = await res.json();
-                            htmlText = data.contents;
-                            if (htmlText) fetchSuccess = true;
-                        }
-                    } catch (e) {
-                        console.warn('Primary proxy failed, trying backup...', e);
-                    }
-
-                    // Proxy 2: CorsProxy.io
-                    if (!fetchSuccess) {
-                        try {
-                            const fallbackProxy = `https://corsproxy.io/?${encodeURIComponent(url)}`;
-                            const res = await fetch(fallbackProxy);
-                            if (res.ok) {
-                                htmlText = await res.text();
-                                fetchSuccess = true;
-                            }
-                        } catch (e) {
-                            console.warn('Backup proxy failed:', e);
-                        }
-                    }
-                }
-
-                // Direct fetch fallback
-                if (!fetchSuccess) {
-                    try {
-                        const res = await fetch(url, { mode: 'cors' });
-                        if (res.ok) {
-                            htmlText = await res.text();
-                            fetchSuccess = true;
-                        }
-                    } catch (e) {
-                        console.warn('Direct fetch failed:', e);
-                    }
-                }
-
-                if (!htmlText) {
-                    rawFetchedHtml = `<!-- Unable to extract source code due to strict CORS & CSP security policies on ${url}. -->\n<!-- You can view the target website directly in the "Live iFrame View" tab! -->`;
-                    renderParsedResults(rawFetchedHtml, url);
-                    showToast('Direct iframe active. CORS blocked raw code extraction.', 'fa-solid fa-triangle-exclamation');
-                    return;
-                }
-
-                rawFetchedHtml = htmlText;
-                renderParsedResults(htmlText, url);
-                showToast('Website inspected and source code extracted successfully!');
-            }
-
-            // Render Extracted Data
-            function renderParsedResults(htmlContent, baseUrl) {
-                const sizeKb = (new Blob([htmlContent]).size / 1024).toFixed(1);
-                badgeHtml.textContent = `${sizeKb} KB`;
-
-                let formattedHtml = htmlContent;
-                if (window.html_beautify && htmlContent.length < 300000) {
-                    try {
-                        formattedHtml = window.html_beautify(htmlContent, {
-                            indent_size: 2,
-                            wrap_line_length: 120,
-                            preserve_newlines: true
-                        });
-                    } catch (e) {
-                        console.warn('HTML beautify error:', e);
-                    }
-                }
-
-                safeHighlight(htmlCodeContainer, formattedHtml);
-
-                const lines = formattedHtml.split('\n').length;
-                document.getElementById('htmlLineCount').textContent = `${lines.toLocaleString()} lines`;
-                sandboxTextarea.value = formattedHtml;
-
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(htmlContent, 'text/html');
-
-                const title = doc.querySelector('title')?.textContent || 'No title found';
-                const metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute('content') || 
-                                 doc.querySelector('meta[property="og:description"]')?.getAttribute('content') || 'No description meta tag provided.';
-
-                metaPageTitle.textContent = title;
-                metaResolvedUrl.textContent = baseUrl;
-                metaDescription.textContent = metaDesc;
-
-                // Meta Tags
-                const metaTags = doc.querySelectorAll('meta');
-                metaTagsTableBody.innerHTML = '';
-                if (metaTags.length > 0) {
-                    metaTags.forEach(meta => {
-                        const name = meta.getAttribute('name') || meta.getAttribute('property') || meta.getAttribute('http-equiv') || 'charset';
-                        const content = meta.getAttribute('content') || meta.getAttribute('charset') || '';
-                        if (name || content) {
-                            const tr = document.createElement('tr');
-                            tr.innerHTML = `
-                                <td class="p-2 text-indigo-400 font-semibold">${escapeHtml(name)}</td>
-                                <td class="p-2 text-slate-300 break-all">${escapeHtml(content)}</td>
-                            `;
-                            metaTagsTableBody.appendChild(tr);
-                        }
-                    });
-                } else {
-                    metaTagsTableBody.innerHTML = `<tr><td colspan="2" class="p-3 text-slate-500">No meta tags found.</td></tr>`;
-                }
-
-                // Images
-                const images = doc.querySelectorAll('img');
-                imageListContainer.innerHTML = '';
-                imgCountBadge.textContent = images.length;
-                if (images.length > 0) {
-                    images.forEach((img, idx) => {
-                        if (idx >= 50) return;
-                        const src = img.getAttribute('src');
-                        if (src) {
-                            const absoluteSrc = resolveRelativeUrl(src, baseUrl);
-                            const li = document.createElement('li');
-                            li.className = 'p-2 rounded bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 truncate';
-                            li.innerHTML = `
-                                <span class="truncate text-slate-300" title="${escapeHtml(absoluteSrc)}">${idx + 1}. ${escapeHtml(src)}</span>
-                                <a href="${escapeHtml(absoluteSrc)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 text-xs shrink-0"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                            `;
-                            imageListContainer.appendChild(li);
-                        }
-                    });
-                } else {
-                    imageListContainer.innerHTML = '<li class="text-slate-500">No image tags found.</li>';
-                }
-
-                // Links
-                const links = doc.querySelectorAll('a');
-                linkListContainer.innerHTML = '';
-                linkCountBadge.textContent = links.length;
-                if (links.length > 0) {
-                    let displayedCount = 0;
-                    links.forEach((link) => {
-                        const href = link.getAttribute('href');
-                        if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
-                            displayedCount++;
-                            if (displayedCount <= 50) {
-                                const absoluteHref = resolveRelativeUrl(href, baseUrl);
-                                const li = document.createElement('li');
-                                li.className = 'p-2 rounded bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 truncate';
-                                li.innerHTML = `
-                                    <span class="truncate text-slate-300" title="${escapeHtml(absoluteHref)}">${escapeHtml(link.textContent.trim() || href)}</span>
-                                    <a href="${escapeHtml(absoluteHref)}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 text-xs shrink-0"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                                `;
-                                linkListContainer.appendChild(li);
-                            }
-                        }
-                    });
-                } else {
-                    linkListContainer.innerHTML = '<li class="text-slate-500">No hyperlinks found.</li>';
-                }
-
-                extractStylesheets(doc, baseUrl);
-                extractScripts(doc, baseUrl);
-            }
-
-            // Extract CSS Stylesheets
-            function extractStylesheets(doc, baseUrl) {
-                extractedStylesheets = [];
-                cssFileSelector.innerHTML = '';
-
-                const styleTags = doc.querySelectorAll('style');
-                let combinedInlineCss = '';
-                styleTags.forEach((style, i) => {
-                    combinedInlineCss += `/* --- Embedded <style> #${i + 1} --- */\n` + style.textContent + '\n\n';
-                });
-
-                extractedStylesheets.push({ name: 'Inline & Embedded Styles', content: combinedInlineCss || '/* No inline <style> tags found. */' });
-
-                const linkStyles = doc.querySelectorAll('link[rel="stylesheet"]');
-                badgeCss.textContent = linkStyles.length + (styleTags.length ? ' (+inline)' : '');
-
-                linkStyles.forEach((link) => {
-                    const href = link.getAttribute('href');
-                    if (href) {
-                        const absUrl = resolveRelativeUrl(href, baseUrl);
-                        extractedStylesheets.push({ name: `External: ${href.split('/').pop() || href}`, url: absUrl, content: null });
-                    }
-                });
-
-                extractedStylesheets.forEach((item, index) => {
-                    const opt = document.createElement('option');
-                    opt.value = index;
-                    opt.textContent = item.name;
-                    cssFileSelector.appendChild(opt);
-                });
-
-                displaySelectedCss(0);
-            }
-
-            async function displaySelectedCss(index) {
-                const sheet = extractedStylesheets[index];
-                if (!sheet) return;
-
-                if (sheet.content !== null) {
-                    formatAndSetCss(sheet.content);
-                } else if (sheet.url) {
-                    cssCodeContainer.textContent = `/* Loading external CSS from: ${sheet.url} ... */`;
-                    try {
-                        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(sheet.url)}`;
-                        const res = await fetch(proxyUrl);
-                        if (res.ok) {
-                            const data = await res.json();
-                            sheet.content = data.contents || '/* Empty CSS response */';
-                        } else {
-                            sheet.content = `/* Failed to fetch external CSS directly. */`;
-                        }
-                    } catch (err) {
-                        sheet.content = `/* Could not fetch external CSS due to CORS/Network error. */`;
-                    }
-                    formatAndSetCss(sheet.content);
-                }
-            }
-
-            function formatAndSetCss(cssText) {
-                let formatted = cssText;
-                if (window.css_beautify && cssText.length < 200000) {
-                    try {
-                        formatted = window.css_beautify(cssText, { indent_size: 2 });
-                    } catch (e) {}
-                }
-                safeHighlight(cssCodeContainer, formatted);
-            }
-
-            cssFileSelector.addEventListener('change', (e) => displaySelectedCss(e.target.value));
-
-            // Extract JS Scripts
-            function extractScripts(doc, baseUrl) {
-                extractedScripts = [];
-                jsFileSelector.innerHTML = '';
-
-                const scriptTags = doc.querySelectorAll('script');
-                let combinedInlineJs = '';
-                let externalScriptCount = 0;
-
-                scriptTags.forEach((script, i) => {
-                    const src = script.getAttribute('src');
-                    if (!src && script.textContent.trim()) {
-                        combinedInlineJs += `// --- Inline Script #${i + 1} ---\n` + script.textContent + '\n\n';
-                    } else if (src) {
-                        externalScriptCount++;
-                        const absUrl = resolveRelativeUrl(src, baseUrl);
-                        extractedScripts.push({ name: `Script: ${src.split('/').pop() || src}`, url: absUrl, content: null });
-                    }
-                });
-
-                extractedScripts.unshift({ name: 'Inline Scripts', content: combinedInlineJs || '// No inline scripts found.' });
-                badgeJs.textContent = `${externalScriptCount} files`;
-
-                extractedScripts.forEach((item, index) => {
-                    const opt = document.createElement('option');
-                    opt.value = index;
-                    opt.textContent = item.name;
-                    jsFileSelector.appendChild(opt);
-                });
-
-                displaySelectedJs(0);
-            }
-
-            async function displaySelectedJs(index) {
-                const script = extractedScripts[index];
-                if (!script) return;
-
-                if (script.content !== null) {
-                    formatAndSetJs(script.content);
-                } else if (script.url) {
-                    jsCodeContainer.textContent = `// Loading external JS: ${script.url} ...`;
-                    try {
-                        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(script.url)}`;
-                        const res = await fetch(proxyUrl);
-                        if (res.ok) {
-                            const data = await res.json();
-                            script.content = data.contents || '// Empty script file';
-                        } else {
-                            script.content = `// Failed to fetch external script.`;
-                        }
-                    } catch (err) {
-                        script.content = `// Could not fetch external JS file.`;
-                    }
-                    formatAndSetJs(script.content);
-                }
-            }
-
-            function formatAndSetJs(jsText) {
-                let formatted = jsText;
-                if (window.js_beautify && jsText.length < 200000) {
-                    try {
-                        formatted = window.js_beautify(jsText, { indent_size: 2 });
-                    } catch (e) {}
-                }
-                safeHighlight(jsCodeContainer, formatted);
-            }
-
-            jsFileSelector.addEventListener('change', (e) => displaySelectedJs(e.target.value));
-
-            // Utilities
-            function escapeHtml(str) {
-                return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-            }
-
-            function resolveRelativeUrl(relativeUrl, baseUrl) {
-                try {
-                    return new URL(relativeUrl, baseUrl).href;
-                } catch (e) {
-                    return relativeUrl;
-                }
-            }
-
-            // Copy Action Listeners
-            document.getElementById('copyHtmlBtn').addEventListener('click', () => {
-                copyToClipboard(htmlCodeContainer.textContent, 'HTML code copied!');
-            });
-
-            document.getElementById('copyCssBtn').addEventListener('click', () => {
-                copyToClipboard(cssCodeContainer.textContent, 'CSS code copied!');
-            });
-
-            document.getElementById('copyJsBtn').addEventListener('click', () => {
-                copyToClipboard(jsCodeContainer.textContent, 'JS code copied!');
-            });
-
-            document.getElementById('reloadIframeBtn').addEventListener('click', () => {
-                if (currentTargetUrl) {
-                    siteIframe.src = currentTargetUrl;
-                    showToast('Reloading iframe...');
-                }
-            });
-
-            document.getElementById('openExternalBtn').addEventListener('click', () => {
-                if (currentTargetUrl) {
-                    window.open(currentTargetUrl, '_blank');
-                } else {
-                    showToast('Please enter a website URL first.');
-                }
-            });
-
-            document.getElementById('renderProxiedDocBtn').addEventListener('click', () => {
-                if (!rawFetchedHtml) {
-                    showToast('No fetched DOM source available. Enter a URL first.', 'fa-solid fa-triangle-exclamation');
-                    return;
-                }
-                siteIframe.srcdoc = rawFetchedHtml;
-                iframeStatusBadge.textContent = 'PROXIED DOM (SRCDOC)';
-                iframeStatusBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-semibold';
-                showToast('Rendered fetched DOM inside srcdoc frame!');
-            });
-
-            // Interactive Sandbox
-            runInjectedCodeBtn.addEventListener('click', () => {
-                sandboxIframe.srcdoc = sandboxTextarea.value;
-                showToast('Rendered modified sandbox DOM!');
-            });
-
-            resetSandboxBtn.addEventListener('click', () => {
-                if (rawFetchedHtml) {
-                    sandboxTextarea.value = rawFetchedHtml;
-                    sandboxIframe.srcdoc = rawFetchedHtml;
-                    showToast('Reset sandbox to fetched source.');
-                }
-            });
-
-            // Download HTML File button listener
-            document.getElementById('downloadSelfBtn').addEventListener('click', () => {
-                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-                const blob = new Blob([htmlContent], { type: 'text/html' });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'Site-Inspector.html';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(a.href);
-                showToast('Saved Site-Inspector.html file!');
-            });
+        // Launch & Reset Buttons
+        launchBtn.addEventListener('click', openInAboutBlank);
+
+        resetBtn.addEventListener('click', () => {
+            revokeAllBlobs();
+            hideStatus();
+            projectReady.classList.add('hidden');
+            dropZone.classList.remove('hidden');
         });
+
+        // Cleanup blobs when closing page
+        window.addEventListener('beforeunload', revokeAllBlobs);
     </script>
 </body>
 </html>
